@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng Khám Nội - Cloud</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #eef2f7; }
+        .box { max-width: 400px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #007bff; margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input, textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>BS NỘI TỔNG QUÁT</h2>
+    
+    <label>Tên bệnh nhân:</label>
+    <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A">
+    
+    <label>Chẩn đoán:</label>
+    <input type="text" id="diag" placeholder="Ví dụ: Viêm họng cấp">
+    
+    <label>Đơn thuốc:</label>
+    <textarea id="medicine" rows="4" placeholder="Nhập tên thuốc và liều dùng..."></textarea>
+    
+    <button id="btnSave" onclick="sendData()">LƯU LÊN GOOGLE SHEETS</button>
+</div>
+
+<script>
+    async function sendData() {
+        const btn = document.getElementById('btnSave');
+        const name = document.getElementById('name').value;
+        const diag = document.getElementById('diag').value;
+        const medicine = document.getElementById('medicine').value;
+
+        if(!name || !diag) {
+            return alert("Vui lòng nhập Tên và Chẩn đoán!");
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Đang gửi dữ liệu...";
+
+        // LINK SCRIPT CỦA BẠN ĐÃ ĐƯỢC GẮN TẠI ĐÂY
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXhwxUs3sa0PPeGarHQYT4BfzLVnuUsPMx6CqbAIeAeQ_tl8C3_O2UPLm0fmM9TFnL/exec";
+
+        try {
+            await fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors", 
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ name, diag, medicine })
+            });
+
+            alert("Đã lưu thành công! Hãy kiểm tra file Google Sheets của bạn.");
+            
+            // Xóa trắng form để nhập người tiếp theo
+            document.getElementById('name').value = "";
+            document.getElementById('diag').value = "";
+            document.getElementById('medicine').value = "";
+            
+        } catch (error) {
+            console.error("Lỗi:", error);
+            alert("Lỗi kết nối! Vui lòng kiểm tra lại mạng.");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "LƯU LÊN GOOGLE SHEETS";
+        }
+    }
+</script>
+
+</body>
+</html>
